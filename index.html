@@ -6,32 +6,25 @@
 <title>机械教学综合测控实验平台 · 精密监测版</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
-  }
-}
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
 </script>
 <style>
 * { box-sizing: border-box; }
 body { margin:0; font-family:"Microsoft YaHei",system-ui,sans-serif; background:#eef2f7; color:#1e293b; padding-bottom:82px; }
 .header { background:linear-gradient(90deg,#0c4a6e,#0369a1); color:white; padding:12px 16px; text-align:center; font-size:1.02rem; font-weight:600; position:relative; }
-.menu-btn { position:absolute; left:10px; top:50%; transform:translateY(-50%); background:none; border:none; color:white; font-size:1.4rem; cursor:pointer; }
+.menu-btn { position:absolute; left:10px; top:50%; transform:translateY(-50%); background:none; border:none; color:white; font-size:1.4rem; }
 .timer { position:absolute; right:10px; top:50%; transform:translateY(-50%); font-size:0.75rem; }
-.sidebar { position:fixed; top:0; left:-240px; width:220px; height:100%; background:#0f172a; color:white; transition:left .25s; z-index:100; padding-top:60px; overflow-y:auto; }
+.sidebar { position:fixed; top:0; left:-240px; width:220px; height:100%; background:#0f172a; color:white; transition:left .25s; z-index:100; padding-top:60px; }
 .sidebar.open { left:0; }
-.sidebar a, .sidebar .mode-item { display:block; padding:13px 18px; color:#cbd5e1; text-decoration:none; border-bottom:1px solid #1e293b; cursor:pointer; }
-.sidebar a:hover, .sidebar a.active, .sidebar .mode-item:hover, .sidebar .mode-item.active { background:#1e40af; color:white; }
+.sidebar a, .sidebar .mode-item { display:block; padding:13px 18px; color:#cbd5e1; text-decoration:none; border-bottom:1px solid #1e293b; }
 .overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:90; }
 .overlay.show { display:block; }
-.status-bar { background:#e2e8f0; padding:6px 12px; font-size:0.75rem; text-align:center; color:#475569; }
-.status-bar.alarm { background:#fee2e2; color:#b91c1c; font-weight:600; }
+.status-bar { background:#e2e8f0; padding:6px 12px; font-size:0.75rem; text-align:center; }
+.status-bar.alarm { background:#fee2e2; color:#b91c1c; }
 .gauges { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding:10px; }
 .gauge { background:white; border:1px solid #cbd5e1; border-radius:10px; padding:8px 4px; text-align:center; }
-.gauge.alarm { border-color:#ef4444; background:#fef2f2; }
 .gauge .name { font-size:0.62rem; color:#64748b; }
-.gauge .value { font-size:1.15rem; font-weight:700; color:#0c4a6e; }
-.gauge .unit { font-size:0.58rem; color:#94a3b8; }
+.gauge .value { font-size:1.2rem; font-weight:700; color:#0c4a6e; }
 .noise-control { grid-column:span 3; display:flex; align-items:center; justify-content:space-between; background:white; border:1px solid #cbd5e1; border-radius:10px; padding:10px 14px; }
 .switch { position:relative; width:46px; height:24px; }
 .switch input { opacity:0; width:0; height:0; }
@@ -40,160 +33,219 @@ body { margin:0; font-family:"Microsoft YaHei",system-ui,sans-serif; background:
 input:checked + .slider { background:#0369a1; }
 input:checked + .slider:before { transform:translateX(22px); }
 .section { background:white; margin:8px 10px; border:1px solid #cbd5e1; border-radius:10px; padding:10px; }
-.section h3 { margin:0 0 2px; font-size:0.88rem; color:#0369a1; display:flex; justify-content:space-between; align-items:center; }
-.note { font-size:0.64rem; color:#64748b; margin:0 0 6px; line-height:1.35; }
-canvas { max-height:135px; }
-table { width:100%; border-collapse:collapse; font-size:0.66rem; }
-th, td { border:1px solid #e2e8f0; padding:3px 1px; text-align:center; }
-th { background:#f1f5f9; }
+.section h3 { margin:0 0 6px; font-size:0.9rem; color:#0369a1; }
+canvas { max-height:140px; }
 .controls { position:fixed; bottom:0; left:0; right:0; background:white; border-top:1px solid #cbd5e1; display:flex; gap:4px; padding:6px; flex-wrap:wrap; }
-button { flex:1; min-width:58px; padding:8px 0; border:none; border-radius:6px; background:#0369a1; color:white; font-size:0.72rem; font-weight:600; }
+button { flex:1; min-width:60px; padding:8px 0; border:none; border-radius:6px; background:#0369a1; color:white; font-size:0.75rem; }
 button.secondary { background:#64748b; }
-button:disabled { opacity:0.5; }
-#viewer { width:100%; height:170px; background:#ffffff; border-radius:8px; border:1px solid #e2e8f0; }
-.modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:200; align-items:center; justify-content:center; }
-.modal.show { display:flex; }
-.modal-content { background:white; padding:16px; border-radius:12px; width:92%; max-width:420px; max-height:80vh; overflow:auto; font-size:0.85rem; }
-select.small { font-size:0.68rem; padding:2px 4px; }
-.info-row { font-size:0.7rem; color:#475569; margin:4px 10px; display:flex; justify-content:space-between; }
-.quality { font-size:0.68rem; padding:2px 6px; border-radius:4px; background:#e2e8f0; }
+#viewer { width:100%; height:160px; background:#fff; border-radius:8px; }
 </style>
 </head>
 <body>
-
 <div class="header">
   <button class="menu-btn" onclick="toggleSidebar()">☰</button>
   机械教学综合测控实验平台 · 精密监测版
   <span class="timer" id="timer">00:00</span>
 </div>
-
 <div class="sidebar" id="sidebar">
-  <div class="mode-item active">通用监测</div>
-  <div class="mode-item">齿轮传动</div>
-  <div class="mode-item">链传动</div>
-  <div class="mode-item">带传动</div>
+  <div class="mode-item">通用监测</div>
   <a href="#" onclick="generateReport()">生成实验报告</a>
-  <a href="#" onclick="exportFullCSV()">导出完整数据</a>
-  <a href="#" onclick="showGuide()">使用说明</a>
 </div>
 <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
-
 <div class="status-bar" id="status">请点击「开始实验」</div>
-<div class="info-row">
-  <span id="sampleRate">采样率：-- Hz</span>
-  <span id="quality" class="quality">数据质量：--</span>
-</div>
+<div style="font-size:0.7rem;margin:4px 10px;" id="sampleRate">采样率：-- Hz</div>
 
 <div class="gauges">
-  <div class="gauge"><div class="name">Pitch</div><div class="value" id="pitch">0.0</div><div class="unit">°</div></div>
-  <div class="gauge"><div class="name">Roll</div><div class="value" id="roll">0.0</div><div class="unit">°</div></div>
-  <div class="gauge"><div class="name">Yaw</div><div class="value" id="yaw">0.0</div><div class="unit">°</div></div>
-  <div class="gauge" id="gVib"><div class="name">振动 RMS</div><div class="value" id="vib">0.000</div><div class="unit">g</div></div>
-  <div class="gauge"><div class="name">相对振动</div><div class="value" id="vibRel">0.000</div><div class="unit">g</div></div>
-  <div class="gauge"><div class="name">相对噪音</div><div class="value" id="noiseRel">--</div><div class="unit">dB</div></div>
+  <div class="gauge"><div class="name">Pitch</div><div class="value" id="pitch">0.0</div></div>
+  <div class="gauge"><div class="name">Roll</div><div class="value" id="roll">0.0</div></div>
+  <div class="gauge"><div class="name">Yaw（连续）</div><div class="value" id="yaw">0.0</div></div>
+  <div class="gauge"><div class="name">振动 RMS</div><div class="value" id="vib">0.000</div></div>
   <div class="noise-control">
-    <div>
-      <div style="font-size:0.82rem;font-weight:600;">噪音监测</div>
-      <div style="font-size:1.3rem;font-weight:700;color:#0c4a6e;" id="noise">--</div>
-      <div class="unit">dB</div>
-    </div>
+    <div><div style="font-weight:600;">噪音</div><div style="font-size:1.3rem;font-weight:700;" id="noise">--</div></div>
     <label class="switch"><input type="checkbox" id="noiseSwitch"><span class="slider"></span></label>
   </div>
 </div>
 
-<div class="section"><h3>加速度 <select id="accAxis" class="small"><option value="x">X</option><option value="y">Y</option><option value="z">Z</option><option value="mag">合量</option></select></h3><canvas id="accChart"></canvas></div>
-<div class="section"><h3>速度 <select id="velAxis" class="small"><option value="x">X</option><option value="y">Y</option><option value="z">Z</option><option value="mag">合量</option></select></h3><canvas id="velChart"></canvas></div>
-<div class="section"><h3>位移 <select id="dispAxis" class="small"><option value="x">X</option><option value="y">Y</option><option value="z">Z</option><option value="mag">合量</option></select></h3><canvas id="dispChart"></canvas></div>
-<div class="section"><h3>角速度</h3><canvas id="gyroChart"></canvas></div>
 <div class="section"><h3>角度（连续解缠绕）</h3><canvas id="angleChart"></canvas></div>
+<div class="section"><h3>角速度</h3><canvas id="gyroChart"></canvas></div>
 <div class="section"><h3>姿态可视化</h3><div id="viewer"></div></div>
-<div class="section">
-  <h3>数据表 <button onclick="exportTableCSV()" style="font-size:0.68rem;padding:2px 6px;">导出</button></h3>
-  <div style="overflow-x:auto;"><table id="dataTable"><thead><tr><th>序号</th><th>Pitch</th><th>Roll</th><th>Yaw</th><th>振动</th><th>速度</th><th>位移</th><th>噪音</th><th>时间</th></tr></thead><tbody></tbody></table></div>
-</div>
 
 <div class="controls">
   <button id="btnStart">开始</button>
   <button id="btnStop" class="secondary" disabled>停止</button>
-  <button id="btnRecord" class="secondary">记录</button>
-  <button id="btnReset" class="secondary">清零</button>
   <button id="btnCalibrate" class="secondary">校准</button>
-  <button id="btnBaseline" class="secondary">采集基准</button>
-  <button id="btnThreshold" class="secondary">阈值</button>
+  <button id="btnReset" class="secondary">清零</button>
 </div>
-
-<div class="modal" id="modal"><div class="modal-content"><h3 id="modalTitle"></h3><div id="modalBody" style="white-space:pre-wrap;line-height:1.5;"></div><button onclick="closeModal()" style="margin-top:12px;width:100%;">关闭</button></div></div>
 
 <script type="module">
 import * as THREE from 'three';
 const $ = id => document.getElementById(id);
-let running=false, noiseEnabled=false, audioCtx, analyser, micStream;
-let rawPitch=0,rawRoll=0,rawYaw=0,fusedPitch=0,fusedRoll=0,fusedYaw=0,unwrappedYaw=0,lastRawYaw=0;
-let vibRms=0,vibBaseline=0,noiseBaseline=0;
-let linAcc={x:0,y:0,z:0},vel={x:0,y:0,z:0},disp={x:0,y:0,z:0},gyro={x:0,y:0,z:0};
-let lastT=0,startTime=0,timerInterval=null,sampleCount=0,lastSampleCheck=0,currentHz=0,recordCount=0,stillCounter=0;
-let calibOffset={p:0,r:0,y:0},thresholds={vib:0.3},fullLog=[],accBuf=[],vibSeries=[];
-let collectingBaseline=false,baselineBuf={v:[],n:[]},hp={x:0,y:0,z:0};
-const HP_A=0.978,WINDOW=15;
+let running = false, noiseEnabled = false, audioCtx, analyser, micStream;
+let rawPitch=0, rawRoll=0, rawYaw=0;
+let fusedPitch=0, fusedRoll=0, unwrappedYaw=0, lastYaw=0;
+let vibRms=0, linAcc={x:0,y:0,z:0}, vel={x:0,y:0,z:0}, disp={x:0,y:0,z:0}, gyro={x:0,y:0,z:0};
+let lastT=0, startTime=0, calib={p:0,r:0,y:0}, hp={x:0,y:0,z:0};
+const WINDOW=20;
 
-function unwrap(c,p){let d=c-p;while(d>180)d-=360;while(d<-180)d+=360;return p+d;}
-function makeChart(id,color,yt){return new Chart($(id),{type:'line',data:{datasets:[{data:[],borderColor:color,borderWidth:1.5,pointRadius:0,parsing:false}]},options:{animation:false,responsive:true,scales:{x:{type:'linear',title:{display:true,text:'时间 (s)'}},y:{title:{display:true,text:yt}}},plugins:{legend:{display:false}}}});}
-const accChart=makeChart('accChart','#dc2626','m/s²'),velChart=makeChart('velChart','#2563eb','m/s'),dispChart=makeChart('dispChart','#16a34a','cm'),gyroChart=makeChart('gyroChart','#7c3aed','°/s');
-const angleChart=new Chart($('angleChart'),{type:'line',data:{datasets:[{data:[],borderColor:'#2563eb',borderWidth:1.3,pointRadius:0,parsing:false},{data:[],borderColor:'#16a34a',borderWidth:1.3,pointRadius:0,parsing:false},{data:[],borderColor:'#f59e0b',borderWidth:1.3,pointRadius:0,parsing:false}]},options:{animation:false,responsive:true,plugins:{legend:{display:false}}}});
+function unwrap(cur, prev) {
+  let d = cur - prev;
+  while (d > 180) d -= 360;
+  while (d < -180) d += 360;
+  return prev + d;
+}
 
-let scene,camera,renderer,phoneGroup;
-function init3D(){const c=$('viewer');scene=new THREE.Scene();scene.background=new THREE.Color(0xffffff);camera=new THREE.PerspectiveCamera(50,c.clientWidth/170,0.1,100);camera.position.set(2.2,1.6,3.8);camera.lookAt(0,0,0);renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(c.clientWidth,170);c.appendChild(renderer.domElement);phoneGroup=new THREE.Group();phoneGroup.add(new THREE.Mesh(new THREE.BoxGeometry(0.9,1.9,0.1),new THREE.MeshPhongMaterial({color:0x334155})));phoneGroup.add(new THREE.AxesHelper(1.5));scene.add(phoneGroup);scene.add(new THREE.AmbientLight(0xffffff,0.85));const dl=new THREE.DirectionalLight(0xffffff,0.5);dl.position.set(2,3,4);scene.add(dl);(function l(){requestAnimationFrame(l);phoneGroup.rotation.order='YXZ';phoneGroup.rotation.x=fusedPitch*Math.PI/180;phoneGroup.rotation.z=-fusedRoll*Math.PI/180;phoneGroup.rotation.y=fusedYaw*Math.PI/180;renderer.render(scene,camera);})();}
+const angleChart = new Chart($('angleChart'), {
+  type: 'line',
+  data: { datasets: [
+    { label:'Pitch', data:[], borderColor:'#2563eb', borderWidth:1.5, pointRadius:0, parsing:false },
+    { label:'Roll', data:[], borderColor:'#16a34a', borderWidth:1.5, pointRadius:0, parsing:false },
+    { label:'Yaw', data:[], borderColor:'#f59e0b', borderWidth:1.5, pointRadius:0, parsing:false }
+  ]},
+  options: { animation:false, responsive:true, scales:{ x:{type:'linear', title:{display:true,text:'时间(s)'}}, y:{title:{display:true,text:'角度(°)'}} }, plugins:{legend:{labels:{boxWidth:12}}} }
+});
+const gyroChart = new Chart($('gyroChart'), {
+  type:'line', data:{datasets:[{data:[],borderColor:'#7c3aed',borderWidth:1.5,pointRadius:0,parsing:false}]},
+  options:{animation:false,responsive:true,scales:{x:{type:'linear'},y:{}}}
+});
+
+let scene, camera, renderer, phoneGroup;
+function init3D() {
+  const c = $('viewer');
+  scene = new THREE.Scene(); scene.background = new THREE.Color(0xffffff);
+  camera = new THREE.PerspectiveCamera(50, c.clientWidth/160, 0.1, 100);
+  camera.position.set(2,1.5,3.5); camera.lookAt(0,0,0);
+  renderer = new THREE.WebGLRenderer({antialias:true});
+  renderer.setSize(c.clientWidth, 160); c.appendChild(renderer.domElement);
+  phoneGroup = new THREE.Group();
+  phoneGroup.add(new THREE.Mesh(new THREE.BoxGeometry(0.8,1.8,0.1), new THREE.MeshPhongMaterial({color:0x475569})));
+  phoneGroup.add(new THREE.AxesHelper(1.4));
+  scene.add(phoneGroup);
+  scene.add(new THREE.AmbientLight(0xffffff,0.8));
+  const dl = new THREE.DirectionalLight(0xffffff,0.5); dl.position.set(2,3,4); scene.add(dl);
+  (function loop(){ requestAnimationFrame(loop);
+    phoneGroup.rotation.x = fusedPitch * Math.PI/180;
+    phoneGroup.rotation.z = -fusedRoll * Math.PI/180;
+    phoneGroup.rotation.y = unwrappedYaw * Math.PI/180;
+    renderer.render(scene, camera);
+  })();
+}
 init3D();
 
-function getVal(o,ax){return ax==='mag'?Math.hypot(o.x,o.y,o.z):(o[ax]||0);}
-function trim(ch,t){const d=ch.data.datasets[0].data;while(d.length&&t-d[0].x>WINDOW)d.shift();}
-function push(t){const aa=$('accAxis').value,va=$('velAxis').value,da=$('dispAxis').value;accChart.data.datasets[0].data.push({x:t,y:getVal(linAcc,aa)});trim(accChart,t);velChart.data.datasets[0].data.push({x:t,y:getVal(vel,va)});trim(velChart,t);dispChart.data.datasets[0].data.push({x:t,y:getVal(disp,da)*100});trim(dispChart,t);gyroChart.data.datasets[0].data.push({x:t,y:gyro.z});trim(gyroChart,t);angleChart.data.datasets[0].data.push({x:t,y:fusedPitch});angleChart.data.datasets[1].data.push({x:t,y:fusedRoll});angleChart.data.datasets[2].data.push({x:t,y:unwrappedYaw});angleChart.data.datasets.forEach(ds=>{while(ds.data.length&&t-ds.data[0].x>WINDOW)ds.data.shift();});[accChart,velChart,dispChart,gyroChart,angleChart].forEach(c=>c.update('none'));}
-
-function updateUI(){$('pitch').textContent=fusedPitch.toFixed(1);$('roll').textContent=fusedRoll.toFixed(1);$('yaw').textContent=unwrappedYaw.toFixed(1);$('vib').textContent=vibRms.toFixed(3);$('vibRel').textContent=Math.max(0,vibRms-vibBaseline).toFixed(3);const n=parseFloat($('noise').textContent);$('noiseRel').textContent=isNaN(n)?'--':Math.max(0,Math.round(n-noiseBaseline));$('gVib').classList.toggle('alarm',Math.max(0,vibRms-vibBaseline)>thresholds.vib);}
-
-window.addEventListener('devicemotion',e=>{if(!running)return;const now=performance.now();let dt=Math.max(0.004,Math.min((now-lastT)/1000,0.035));lastT=now;const elapsed=(now-startTime)/1000;sampleCount++;if(now-lastSampleCheck>1000){currentHz=sampleCount;$('sampleRate').textContent=`采样率：${currentHz} Hz`;sampleCount=0;lastSampleCheck=now;}const a=e.accelerationIncludingGravity||{};const ax=a.x||0,ay=a.y||0,az=a.z||0;hp.x=HP_A*hp.x+(1-HP_A)*ax;hp.y=HP_A*hp.y+(1-HP_A)*ay;hp.z=HP_A*hp.z+(1-HP_A)*az;linAcc.x=ax-hp.x;linAcc.y=ay-hp.y;linAcc.z=az-hp.z;vibRms=Math.hypot(linAcc.x,linAcc.y,linAcc.z)/Math.sqrt(3)/9.81;accBuf.push(vibRms);if(accBuf.length>20)accBuf.shift();const rr=e.rotationRate||{};gyro.x=rr.alpha||0;gyro.y=rr.beta||0;gyro.z=rr.gamma||0;const accM=Math.hypot(linAcc.x,linAcc.y,linAcc.z),gM=Math.hypot(gyro.x,gyro.y,gyro.z);if(accM<0.1&&gM<3.5){stillCounter++;if(stillCounter>12){vel.x*=0.8;vel.y*=0.8;vel.z*=0.8;}}else stillCounter=Math.max(0,stillCounter-2);const dmp=0.995;vel.x=(vel.x+linAcc.x*dt)*dmp;vel.y=(vel.y+linAcc.y*dt)*dmp;vel.z=(vel.z+linAcc.z*dt)*dmp;disp.x=(disp.x+vel.x*dt)*dmp;disp.y=(disp.y+vel.y*dt)*dmp;disp.z=(disp.z+vel.z*dt)*dmp;const curYaw=rawYaw-calibOffset.y;unwrappedYaw=unwrap(curYaw,lastRawYaw);lastRawYaw=unwrappedYaw;const k=0.05;fusedPitch=fusedPitch*(1-k)+(rawPitch-calibOffset.p)*k;fusedRoll=fusedRoll*(1-k)+(rawRoll-calibOffset.r)*k;fusedYaw=unwrappedYaw;if(collectingBaseline){baselineBuf.v.push(vibRms);const nv=parseFloat($('noise').textContent);if(!isNaN(nv))baselineBuf.n.push(nv);if(baselineBuf.v.length>=40){vibBaseline=baselineBuf.v.reduce((a,b)=>a+b,0)/baselineBuf.v.length;if(baselineBuf.n.length)noiseBaseline=baselineBuf.n.reduce((a,b)=>a+b,0)/baselineBuf.n.length;collectingBaseline=false;$('status').textContent='基准采集完成';}}updateUI();if(Math.random()<0.5)push(elapsed);});
-window.addEventListener('deviceorientation',e=>{if(!running)return;rawPitch=e.beta||0;rawRoll=e.gamma||0;rawYaw=e.alpha||0;});
-
-async function startMic(){
-  if(micStream)return true;
-  if(!navigator.mediaDevices?.getUserMedia){$('status').textContent='浏览器不支持麦克风';$('status').className='status-bar alarm';return false;}
-  if(location.protocol!=='https:'&&!['localhost','127.0.0.1'].includes(location.hostname)){$('status').textContent='需要HTTPS环境';$('status').className='status-bar alarm';return false;}
-  try{
-    micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-    audioCtx=new(window.AudioContext||window.webkitAudioContext)();
-    if(audioCtx.state==='suspended')await audioCtx.resume();
-    const src=audioCtx.createMediaStreamSource(micStream);
-    analyser=audioCtx.createAnalyser();analyser.fftSize=256;src.connect(analyser);
-    (function loop(){if(!noiseEnabled||!analyser)return;const arr=new Uint8Array(analyser.frequencyBinCount);analyser.getByteFrequencyData(arr);let s=0;for(let v of arr)s+=v;const db=Math.round(20*Math.log10(s/arr.length/255+0.0001)+90);$('noise').textContent=Math.max(0,db);requestAnimationFrame(loop);})();
-    $('status').textContent='麦克风已连接';$('status').className='status-bar';return true;
-  }catch(err){
-    let msg='麦克风失败：';
-    if(err.name==='NotAllowedError')msg+='权限被拒绝';
-    else if(err.name==='NotFoundError')msg+='无麦克风设备';
-    else if(err.name==='NotReadableError')msg+='设备被占用';
-    else msg+=err.message||err.name;
-    $('status').textContent=msg;$('status').className='status-bar alarm';
-    $('noiseSwitch').checked=false;noiseEnabled=false;return false;
-  }
+function push(t) {
+  angleChart.data.datasets[0].data.push({x:t, y:fusedPitch});
+  angleChart.data.datasets[1].data.push({x:t, y:fusedRoll});
+  angleChart.data.datasets[2].data.push({x:t, y:unwrappedYaw});
+  angleChart.data.datasets.forEach(ds => { while(ds.data.length && t - ds.data[0].x > WINDOW) ds.data.shift(); });
+  gyroChart.data.datasets[0].data.push({x:t, y:gyro.z});
+  while(gyroChart.data.datasets[0].data.length && t - gyroChart.data.datasets[0].data[0].x > WINDOW) gyroChart.data.datasets[0].data.shift();
+  angleChart.update('none');
+  gyroChart.update('none');
 }
-function stopMic(){if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;}if(audioCtx){audioCtx.close();audioCtx=null;}analyser=null;$('noise').textContent='--';}
-$('noiseSwitch').onchange=async e=>{if(e.target.checked){noiseEnabled=true;if(!(await startMic())){e.target.checked=false;noiseEnabled=false;}}else{noiseEnabled=false;stopMic();}};
 
-function toggleSidebar(){$('sidebar').classList.toggle('open');$('overlay').classList.toggle('show');}
-window.toggleSidebar=toggleSidebar;
-$('btnStart').onclick=async()=>{try{if(typeof DeviceMotionEvent.requestPermission==='function')await DeviceMotionEvent.requestPermission();if(typeof DeviceOrientationEvent.requestPermission==='function')await DeviceOrientationEvent.requestPermission();}catch(e){}running=true;startTime=performance.now();lastT=startTime;$('btnStart').disabled=true;$('btnStop').disabled=false;$('status').textContent='监测中';timerInterval=setInterval(()=>{if(!running)return;const s=Math.floor((performance.now()-startTime)/1000);$('timer').textContent=`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;},1000);};
-$('btnStop').onclick=()=>{running=false;$('btnStart').disabled=false;$('btnStop').disabled=true;$('status').textContent='已停止';if(timerInterval)clearInterval(timerInterval);if(noiseEnabled){stopMic();$('noiseSwitch').checked=false;noiseEnabled=false;}};
-$('btnReset').onclick=()=>{vel={x:0,y:0,z:0};disp={x:0,y:0,z:0};updateUI();};
-$('btnCalibrate').onclick=()=>{calibOffset={p:rawPitch,r:rawRoll,y:rawYaw};fusedPitch=0;fusedRoll=0;unwrappedYaw=0;lastRawYaw=0;vel={x:0,y:0,z:0};disp={x:0,y:0,z:0};$('status').textContent='已校准';updateUI();};
-$('btnBaseline').onclick=()=>{collectingBaseline=true;baselineBuf={v:[],n:[]};$('status').textContent='正在采集基准...';};
-$('btnRecord').onclick=()=>{if(!running)return;recordCount++;const tb=$('dataTable').querySelector('tbody');const tr=document.createElement('tr');tr.innerHTML=`<td>${recordCount}</td><td>${fusedPitch.toFixed(1)}</td><td>${fusedRoll.toFixed(1)}</td><td>${unwrappedYaw.toFixed(1)}</td><td>${vibRms.toFixed(3)}</td><td>${getVal(vel,'x').toFixed(3)}</td><td>${(disp.x*100).toFixed(2)}</td><td>${$('noise').textContent}</td><td>${new Date().toLocaleTimeString()}</td>`;tb.prepend(tr);};
-$('btnThreshold').onclick=()=>{const v=prompt('相对振动阈值',thresholds.vib);if(v)thresholds.vib=parseFloat(v)||0.3;};
-window.exportTableCSV=()=>{let csv='序号,Pitch,Roll,Yaw,振动,速度,位移,噪音,时间\n';document.querySelectorAll('#dataTable tbody tr').forEach(tr=>csv+=[...tr.children].map(td=>td.textContent).join(',')+'\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv]));a.download='data.csv';a.click();};
-window.exportFullCSV=()=>alert('请使用表格导出或自行扩展');
-window.generateReport=()=>{showModal('实验报告',`时长：${$('timer').textContent}\n采样率：${currentHz} Hz\n振动：${vibRms.toFixed(3)} g`);toggleSidebar();};
-window.showGuide=()=>{showModal('使用说明','1. 请通过 HTTPS 访问本页面以使用麦克风。\n2. 开始后进行校准与基准采集。\n3. 打开噪音开关并允许权限。');toggleSidebar();};
-function showModal(t,b){$('modalTitle').textContent=t;$('modalBody').textContent=b;$('modal').classList.add('show');}
-window.closeModal=()=>$('modal').classList.remove('show');
+function updateUI() {
+  $('pitch').textContent = fusedPitch.toFixed(1);
+  $('roll').textContent = fusedRoll.toFixed(1);
+  $('yaw').textContent = unwrappedYaw.toFixed(1);  // 强制显示连续解缠绕值
+  $('vib').textContent = vibRms.toFixed(3);
+}
+
+window.addEventListener('devicemotion', e => {
+  if (!running) return;
+  const now = performance.now();
+  const dt = Math.max(0.005, Math.min((now - lastT)/1000, 0.04));
+  lastT = now;
+  const elapsed = (now - startTime)/1000;
+
+  const a = e.accelerationIncludingGravity || {};
+  hp.x = 0.97*hp.x + 0.03*(a.x||0);
+  hp.y = 0.97*hp.y + 0.03*(a.y||0);
+  hp.z = 0.97*hp.z + 0.03*(a.z||0);
+  linAcc.x = (a.x||0) - hp.x;
+  linAcc.y = (a.y||0) - hp.y;
+  linAcc.z = (a.z||0) - hp.z;
+  vibRms = Math.hypot(linAcc.x, linAcc.y, linAcc.z) / 9.81 / Math.sqrt(3);
+
+  const rr = e.rotationRate || {};
+  gyro.z = rr.gamma || 0;
+
+  // 角度解缠绕
+  const curYaw = (rawYaw - calib.y);
+  unwrappedYaw = unwrap(curYaw, lastYaw);
+  lastYaw = unwrappedYaw;
+
+  fusedPitch = 0.9*fusedPitch + 0.1*(rawPitch - calib.p);
+  fusedRoll = 0.9*fusedRoll + 0.1*(rawRoll - calib.r);
+
+  updateUI();
+  if (Math.random() < 0.6) push(elapsed);
+});
+
+window.addEventListener('deviceorientation', e => {
+  if (!running) return;
+  rawPitch = e.beta || 0;
+  rawRoll = e.gamma || 0;
+  rawYaw = e.alpha || 0;
+  updateUI(); // 即使没有 motion 也更新角度显示
+});
+
+$('btnStart').onclick = async () => {
+  try {
+    if (typeof DeviceMotionEvent.requestPermission === 'function') await DeviceMotionEvent.requestPermission();
+    if (typeof DeviceOrientationEvent.requestPermission === 'function') await DeviceOrientationEvent.requestPermission();
+  } catch(e){}
+  running = true;
+  startTime = performance.now();
+  lastT = startTime;
+  $('btnStart').disabled = true;
+  $('btnStop').disabled = false;
+  $('status').textContent = '监测中';
+};
+$('btnStop').onclick = () => { running = false; $('btnStart').disabled = false; $('btnStop').disabled = true; $('status').textContent = '已停止'; };
+$('btnCalibrate').onclick = () => {
+  calib = {p: rawPitch, r: rawRoll, y: rawYaw};
+  fusedPitch = 0; fusedRoll = 0; unwrappedYaw = 0; lastYaw = 0;
+  $('status').textContent = '已校准';
+  updateUI();
+};
+$('btnReset').onclick = () => {
+  angleChart.data.datasets.forEach(ds => ds.data = []);
+  gyroChart.data.datasets[0].data = [];
+  angleChart.update(); gyroChart.update();
+};
+
+function toggleSidebar() { $('sidebar').classList.toggle('open'); $('overlay').classList.toggle('show'); }
+window.toggleSidebar = toggleSidebar;
+window.generateReport = () => alert('报告功能保留');
+
+// 麦克风简化处理
+$('noiseSwitch').onchange = async (e) => {
+  if (e.target.checked) {
+    try {
+      micStream = await navigator.mediaDevices.getUserMedia({audio:true});
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') await audioCtx.resume();
+      const src = audioCtx.createMediaStreamSource(micStream);
+      analyser = audioCtx.createAnalyser();
+      src.connect(analyser);
+      noiseEnabled = true;
+      (function loop(){
+        if (!noiseEnabled) return;
+        const arr = new Uint8Array(analyser.frequencyBinCount);
+        analyser.getByteFrequencyData(arr);
+        let s=0; for(let v of arr) s+=v;
+        $('noise').textContent = Math.max(0, Math.round(20*Math.log10(s/arr.length/128+0.001)+85));
+        requestAnimationFrame(loop);
+      })();
+    } catch(err) {
+      $('status').textContent = '麦克风失败: ' + (err.name||err.message);
+      e.target.checked = false;
+    }
+  } else {
+    noiseEnabled = false;
+    if (micStream) micStream.getTracks().forEach(t=>t.stop());
+    $('noise').textContent = '--';
+  }
+};
 </script>
 </body>
 </html>
